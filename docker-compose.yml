@@ -1,0 +1,59 @@
+version: '3.9'
+
+services:
+  # ── MongoDB (local dev only — use Atlas in prod) ───────────────────────────
+  mongo:
+    image: mongo:7
+    container_name: mindease_mongo
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+
+  # ── Python ML Service ────────────────────────────────────────────────────── 
+  ml_service:
+    build:
+      context: ./ml_service
+      dockerfile: Dockerfile
+    container_name: mindease_ml
+    ports:
+      - '5001:5001'
+    volumes:
+      - ./ml_service/models:/app/models
+      - ./ml_service/data:/app/data
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+
+  # ── Node Backend ──────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mindease_backend
+    ports:
+      - '5000:5000'
+    depends_on:
+      - mongo
+      - ml_service
+    environment:
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongo:27017/mindease
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN=7d
+      - ML_SERVICE_URL=http://ml_service:5001
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - FRONTEND_URL=http://localhost:3000
+
+  # ── React Frontend ────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mindease_frontend
+    ports:
+      - '3000:80'
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:

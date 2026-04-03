@@ -1,0 +1,45 @@
+# Node
+node_modules/
+npm-debug.log*
+
+
+# Env files — NEVER commit these
+.env
+backend/.env
+frontend/.env
+ml_service/.env
+
+# React build output
+frontend/build/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# ML model files (large binaries — store on cloud storage or re-train)
+ml_service/models/sklearn_model.pkl
+ml_service/models/label_encoder.pkl
+ml_service/models/bert_label_encoder.pkl
+ml_service/models/bert_model/
+ml_service/models/logs/
+
+# Data files (may be large — add to .gitignore or use Git LFS)
+# Comment these out if your files are small (<50MB)
+# ml_service/data/labelledisordersdata.csv
+# ml_service/data/botconvosdata.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/settings.json
+.idea/
+*.swp
